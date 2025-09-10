@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Village Green Project</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 800px; margin: 40px auto; padding: 20px; background: #f4f8f5; border-radius: 10px; }
+    h1 { color: #2a7b3f; }
+    form { margin-bottom: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 6px; }
+    input, button { padding: 8px; margin: 5px 0; width: 100%; box-sizing: border-box; }
+    button { background: #2a7b3f; color: white; border: none; cursor: pointer; }
+    button:hover { background: #256a36; }
+    ul { list-style: none; padding: 0; }
+    li { padding: 8px; border-bottom: 1px solid #eee; }
+  </style>
+</head>
+<body>
+  <h1>🌱 Village Green Project</h1>
+  <form id="itemForm">
+    <label for="title">Item Name</label>
+    <input type="text" id="title" required>
+    <label for="price">Price</label>
+    <input type="number" id="price" required>
+    <button type="submit">Add Item</button>
+  </form>
+  <h2>Available Items</h2>
+  <ul id="itemsList"></ul>
+  <script>
+    const API_BASE = "https://YOUR_API_ID.execute-api.ap-south-1.amazonaws.com";
+    async function fetchItems() {
+      try {
+        const res = await fetch(`${API_BASE}/items`);
+        const items = await res.json();
+        renderItems(items);
+      } catch (err) { console.error("Error fetching items", err); }
+    }
+    function renderItems(items) {
+      const list = document.getElementById("itemsList");
+      list.innerHTML = "";
+      if (!items.length) { list.innerHTML = "<li>No items found.</li>"; return; }
+      items.forEach(item => {
+        const li = document.createElement("li");
+        li.textContent = `${item.title} — ₹${item.price || "N/A"}`;
+        list.appendChild(li);
+      });
+    }
+    document.getElementById("itemForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const title = document.getElementById("title").value;
+      const price = document.getElementById("price").value;
+      try {
+        await fetch(`${API_BASE}/items`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title, price })
+        });
+        await fetchItems();
+        e.target.reset();
+      } catch (err) { console.error("Error adding item", err); }
+    });
+    fetchItems();
+  </script>
+</body>
+</html>
